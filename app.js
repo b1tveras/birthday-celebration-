@@ -77,6 +77,7 @@
   let audioCtx = null;
   let melodyTimer = null;
   let melodyPlaying = false;
+  let userMutedAudio = false;
   let balloonPopCount = 0;
   let sparkCount = 0;
   let giftTaps = 0;
@@ -280,9 +281,10 @@
 
   function startMelody() {
     if (melodyPlaying) return;
+    userMutedAudio = false;
     audioEnabled = true;
     updateAudioUI();
-    ensureAudio();
+    const ctx = ensureAudio();
     melodyPlaying = true;
     const lbl = $('#melody-label');
     if (lbl) lbl.textContent = 'Stop Melody';
@@ -290,6 +292,11 @@
     let step = 0;
     const tick = () => {
       if (!melodyPlaying) return;
+      const activeCtx = ensureAudio();
+      if (!activeCtx || activeCtx.state !== 'running') {
+        melodyTimer = setTimeout(tick, 220);
+        return;
+      }
       const [freq, dur] = BIRTHDAY_MELODY[step];
       playTone(freq, dur * 1.15, 0.085, 'triangle');
       playTone(freq * 2, dur * 0.7, 0.024, 'sine'); // sparkling music-box overtone
@@ -301,7 +308,24 @@
         melodyTimer = setTimeout(tick, dur * 1000);
       }
     };
-    tick();
+    if (ctx) tick();
+    else stopMelody();
+  }
+
+  function unlockAndPlayOnFirstGesture() {
+    const unlock = () => {
+      if (userMutedAudio) return;
+      const ctx = ensureAudio();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      if (!melodyPlaying) {
+        startMelody();
+      }
+    };
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+      document.addEventListener(evt, unlock, { once: true, capture: true, passive: true });
+    });
   }
 
   function stopMelody() {
@@ -1221,10 +1245,13 @@
   function openCelebration() {
     introPortal.classList.add('opening');
     document.body.classList.remove('locked');
-    audioEnabled = true;
-    updateAudioUI();
-    ensureAudio();
-    playChimeChord();
+    if (!userMutedAudio) {
+      audioEnabled = true;
+      updateAudioUI();
+      ensureAudio();
+      if (!melodyPlaying) startMelody();
+      playChimeChord();
+    }
     spawnConfettiCannons();
     launchFireworkVolley(5);
     releaseBalloonWave(6);
@@ -1280,6 +1307,7 @@
   if (audioBtn) {
     audioBtn.addEventListener('click', () => {
       audioEnabled = !audioEnabled;
+      userMutedAudio = !audioEnabled;
       if (!audioEnabled) stopMelody();
       else ensureAudio();
       updateAudioUI();
@@ -1290,8 +1318,13 @@
   const melodyBtn = $('#melody-btn');
   if (melodyBtn) {
     melodyBtn.addEventListener('click', () => {
-      if (melodyPlaying) stopMelody();
-      else startMelody();
+      if (melodyPlaying) {
+        userMutedAudio = true;
+        stopMelody();
+      } else {
+        userMutedAudio = false;
+        startMelody();
+      }
     });
   }
 
@@ -1357,4 +1390,6 @@
   renderWishes();
   initTiltCards();
   initThreeBackground();
+  startMelody();
+  unlockAndPlayOnFirstGesture();
 })();
