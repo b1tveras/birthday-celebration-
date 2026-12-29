@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday — A 3D Celebration</title>
+  <meta name="description" content="An interactive 3D birthday celebration experience with fireworks, confetti, poppable balloons, interactive candles, and heartfelt wishes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <!-- Ambient Background Glow Orbs -->
+  <div class="ambient-aura aura-1" aria-hidden="true"></div>
+  <div class="ambient-aura aura-2" aria-hidden="true"></div>
+  <div class="ambient-aura aura-3" aria-hidden="true"></div>
+
+  <!-- Real-time 3D WebGL Background (Three.js with graceful canvas fallback) -->
+  <canvas id="three-bg" aria-hidden="true"></canvas>
+
+  <!-- 2D Interactive FX Canvas: Fireworks, Confetti, Sparkles, Cursor Trail, Smoke -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Interactive Poppable Floating Balloons Layer -->
+  <div id="balloon-layer" aria-label="Floating celebration balloons"></div>
+
+  <!-- Grand Opening Invitation Portal -->
+  <div id="intro-portal" class="intro-portal" role="dialog" aria-modal="true" aria-label="Open birthday celebration">
+    <div class="intro-stars" aria-hidden="true"></div>
+    <div class="intro-content">
+      <div class="intro-visual tilt-card" data-tilt-strength="16">
+        <div class="intro-ring intro-ring-1"></div>
+        <div class="intro-ring intro-ring-2"></div>
+        <img src="file:///C:/Users/amans/.gemini/antigravity/brain/61121e18-7087-41e3-94cd-10380513a2e1/gift_box_1798421576976.jpg" alt="3D luxury birthday gift box glowing with golden light" class="intro-gift-img blend-3d" />
+      </div>
+      <p class="intro-eyebrow">A Special Celebration Awaits</p>
+      <h1 class="intro-title">
+        Happy Birthday,<br />
+        <span class="gradient-text" data-bind="name">Gullu</span>
+      </h1>
+      <p class="intro-subtitle">Step inside a world of light, music, wishes &amp; magic.</p>
+      <button id="open-portal-btn" class="btn btn-primary btn-glow btn-lg">
+        <span class="btn-shine"></span>
+        <span class="btn-icon">✨</span>
+        Unwrap the Celebration
+      </button>
+      <p class="intro-hint">Best experienced with sound on</p>
+    </div>
+  </div>
+
+  <!-- Glassmorphic Floating Navigation -->
+  <header class="site-header" id="site-header">
+    <a href="#hero" class="brand" aria-label="Birthday Gala Home">
+      <span class="brand-mark">✦</span>
+      <span class="brand-text">Birthday Gala</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#hero">Home</a>
+      <a href="#wish">Make a Wish</a>
+      <a href="#moments">3D Gallery</a>
+      <a href="#surprise">Surprise</a>
+      <a href="#wishes">Wish Wall</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button id="theme-btn" class="icon-btn" title="Switch color theme" aria-label="Switch color theme">
+        <span aria-hidden="true">🎨</span>
+      </button>
+      <button id="fireworks-btn" class="icon-btn" title="Launch fireworks" aria-label="Launch fireworks">
+        <span aria-hidden="true">🎆</span>
+      </button>
+      <button id="audio-btn" class="icon-btn" title="Toggle birthday melody and sound effects" aria-label="Toggle audio" aria-pressed="false">
+        <span id="audio-icon" aria-hidden="true">🔇</span>
+      </button>
+      <button id="customize-btn" class="btn btn-glass btn-sm">
+        <span>✨</span>
+        <span class="hide-sm">Personalize</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="hero" class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal-up">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            <span data-bind="badge">It's Celebration Time</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="title-script" data-bind="greeting">Happy Birthday</span>
+            <span class="hero-name gradient-text" data-bind="name">Gullu</span>
+          </h1>
+
+          <p class="hero-desc" data-bind="heroMessage">
+            May your year sparkle with unforgettable adventures, endless laughter, radiant health, and every dream your heart dares to chase.
+          </p>
+
+          <!-- Milestone / Countdown Bar -->
+          <div class="countdown-panel glass-panel" id="countdown-panel">
+            <div class="countdown-header">
+              <span class="countdown-label" id="countdown-label">Celebrating Milestone</span>
+              <span class="milestone-chip" data-bind="agePill">✨ Golden Year</span>
+            </div>
+            <div class="countdown-grid" id="countdown-grid">
+              <div class="cd-item">
+                <span class="cd-val" id="cd-days">00</span>
+                <span class="cd-unit">Days</span>
+              </div>
+              <div class="cd-item">
+                <span class="cd-val" id="cd-hours">00</span>
+                <span class="cd-unit">Hours</span>
+              </div>
+              <div class="cd-item">
+                <span class="cd-val" id="cd-mins">00</span>
+                <span class="cd-unit">Minutes</span>
+              </div>
+              <div class="cd-item">
+                <span class="cd-val" id="cd-secs">00</span>
+                <span class="cd-unit">Seconds</span>
+              </div>
+            </div>
+            <div class="celebrate-today-banner hidden" id="celebrate-today-banner">
+              🎉 Today is the Grand Celebration Day! Let the magic begin! 🎉
+            </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <a href="#wish" class="btn btn-primary btn-glow">
+              <span class="btn-shine"></span>
+              <span>🕯️</span>
+              Make a Wish
+            </a>
+            <button id="confetti-storm-btn" class="btn btn-glass">
+              <span>🎊</span>
+              Confetti Storm
+            </button>
+            <button id="melody-btn" class="btn btn-glass">
+              <span>🎵</span>
+              <span id="melody-label">Play Melody</span>
+            </button>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <span class="stat-num" id="balloon-pop-count">0</span>
+              <span class="stat-lbl">Balloons Popped</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-num" id="spark-count">0</span>
+              <span class="stat-lbl">Sparks Launched</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Perspective Cake Stage -->
+        <div class="hero-stage reveal-up" style="--delay: 0.15s">
+          <div class="stage-3d tilt-card" data-tilt-strength="14" id="hero-cake-card">
+            <div class="stage-orbit orbit-a" aria-hidden="true"></div>
+            <div class="stage-orbit orbit-b" aria-hidden="true"></div>
+            <div class="stage-glow" aria-hidden="true"></div>
+
+            <div class="cake-float-wrap">
+              <img src="file:///C:/Users/amans/.gemini/antigravity/brain/61121e18-7087-41e3-94cd-10380513a2e1/hero_cake_1798421394187.jpg" alt="Luxury 3D tiered birthday cake with golden leaf and glowing candles" class="hero-cake-img blend-3d" />
+            </div>
+
+            <!-- Depth-layered Floating 3D Badges -->
+            <div class="float-chip chip-top-left glass-chip">
+              <span>🥂</span>
+              <span>Cheers to You</span>
+            </div>
+            <div class="float-chip chip-bottom-right glass-chip">
+              <span>✨</span>
+              <span>Make It Unforgettable</span>
+            </div>
+          </div>
+          <p class="stage-caption">Move your cursor to tilt in 3D • Click anywhere to burst sparkles</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Make-a-Wish Candle Blow-Out Section -->
+    <section id="wish" class="section wish-section">
+      <div class="container">
+        <div class="section-head reveal-up">
+          <p class="section-eyebrow">Interactive Ritual</p>
+          <h2 class="section-title">Close Your Eyes &amp; <span class="gradient-text">Make a Wish</span></h2>
+          <p class="section-subtitle">Click each glowing flame on the cake — or blow into your microphone — to extinguish the candles and unveil your birthday blessing.</p>
+        </div>
+
+        <div class="wish-stage glass-panel reveal-up">
+          <div class="wish-cake-area" id="wish-cake-area">
+            <div class="wish-aura" aria-hidden="true"></div>
+            <img src="file:///C:/Users/amans/.gemini/antigravity/brain/61121e18-7087-41e3-94cd-10380513a2e1/hero_cake_1798421394187.jpg" alt="Interactive 3D birthday cake for making a wish" class="wish-cake-img blend-3d" />
+
+            <!-- 5 Interactive Animated Candle Flames aligned with the 3D cake -->
+            <div class="candles-overlay" id="candles-overlay" aria-label="Interactive birthday candles">
+              <button class="candle-node" data-candle="0" style="--cx: 42.8%; --cy: 17.2%;" aria-label="Blow out candle 1" aria-pressed="false">
+                <span class="flame"><span class="flame-core"></span></span>
+                <span class="candle-glow"></span>
+                <span class="candle-out-cap"></span>
+              </button>
+              <button class="candle-node" data-candle="1" style="--cx: 46.4%; --cy: 16.4%;" aria-label="Blow out candle 2" aria-pressed="false">
+                <span class="flame"><span class="flame-core"></span></span>
+                <span class="candle-glow"></span>
+                <span class="candle-out-cap"></span>
+              </button>
+              <button class="candle-node" data-candle="2" style="--cx: 50%; --cy: 16.8%;" aria-label="Blow out candle 3" aria-pressed="false">
+                <span class="flame"><span class="flame-core"></span></span>
+                <span class="candle-glow"></span>
+                <span class="candle-out-cap"></span>
+              </button>
+              <button class="candle-node" data-candle="3" style="--cx: 53.6%; --cy: 16.2%;" aria-label="Blow out candle 4" aria-pressed="false">
+                <span class="flame"><span class="flame-core"></span></span>
+                <span class="candle-glow"></span>
+                <span class="candle-out-cap"></span>
+              </button>
+              <button class="candle-node" data-candle="4" style="--cx: 57.2%; --cy: 17.2%;" aria-label="Blow out candle 5" aria-pressed="false">
+                <span class="flame"><span class="flame-core"></span></span>
+                <span class="candle-glow"></span>
+                <span class="candle-out-cap"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="wish-controls">
+            <div class="candle-status">
+              <span id="candles-remaining">5</span> of 5 flames still glowing
+            </div>
+            <div class="wish-btn-group">
+              <button id="blow-all-btn" class="btn btn-primary btn-glow">
+                <span class="btn-shine"></span>
+                <span>💨</span>
+                Blow Out Candles
+              </button>
+              <button id="mic-blow-btn" class="btn btn-glass">
+                <span>🎙️</span>
+                <span id="mic-btn-label">Use Mic to Blow</span>
+              </button>
+              <button id="relight-btn" class="btn btn-glass hidden">
+                <span>🔥</span>
+                Relight Candles
+              </button>
+            </div>
+            <p class="mic-status" id="mic-status" aria-live="polite"></p>
+          </div>
+
+          <!-- Secret Wish Reveal Panel -->
+          <div class="wish-reveal" id="wish-reveal" aria-live="polite">
+            <div class="wish-reveal-inner">
+              <span class="wish-reveal-star">🌟</span>
+              <h3>Your Wish Has Taken Flight!</h3>
+              <p data-bind="secretWish">
+                May this new chapter bring you fearless joy, quiet mornings filled with peace, bold victories, and people who celebrate your light every single day.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D Showcase Gallery Section -->
+    <section id="moments" class="section gallery-section">
+      <div class="container">
+        <div class="section-head reveal-up">
+          <p class="section-eyebrow">3D Celebration Showcase</p>
+          <h2 class="section-title">A Symphony of <span class="gradient-text">3D Wonders</span></h2>
+          <p class="section-subtitle">Hover to explore the depth layers, glare, and floating motion — click any card to inspect in full 3D or trigger its signature effect.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <article class="gallery-card tilt-card reveal-up" data-tilt-strength="15" data-gallery-action="balloons" data-img="file:///C:/Users/amans/.gemini/antigravity/brain/61121e18-7087-41e3-94cd-10380513a2e1/balloons_cluster_1798421551906.jpg" data-title="Let Your Dreams Soar" data-caption="Every rising balloon carries a wish for boundless joy, fresh horizons, and sky-high adventures.">
+            <div class="card-glare"></div>
+            <div class="gallery-media">
+              <img src="file:///C:/Users/amans/.gemini/antigravity/brain/61121e18-7087-41e3-94cd-10380513a2e1/balloons_cluster_1798421551906.jpg" alt="3D metallic champagne, rose-gold, and iridescent violet balloons floating upward" class="blend-3d" />
+            </div>
+            <div class="gallery-body">
+              <span class="gallery-tag">Interactive • Pop &amp; Play</span>
+              <h3>Let Your Dreams Soar</h3>
+              <p>Click to release a fresh wave of glossy celebration balloons drifting across your screen.</p>
+              <div class="card-actions">
+                <button class="btn-link" data-release-balloons>Release 10 Balloons →</button>
+                <button class="btn-link subtle" data-open-lightbox>View 3D</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="gallery-card tilt-card reveal-up" style="--delay: 0.1s" data-tilt-strength="15" data-gallery-action="fireworks" data-img="file:///C:/Users/amans/.gemini/antigravity/brain/61121e18-7087-41e3-94cd-10380513a2e1/sparkler_burst_1798421605243.jpg" data-title="Shine Brighter Than Ever" data-caption="Like starlight suspended in mid-air, may your brilliance light up every room you enter this year.">
+            <div class="card-glare"></div>
+            <div class="gallery-media">
+              <img src="file:///C:/Users/amans/.gemini/antigravity/brain/61121e18-7087-41e3-94cd-10380513a2e1/sparkler_burst_1798421605243.jpg" alt="3D golden fireworks burst with iridescent crystal stars and light trails" class="blend-3d blend-screen" />
+            </div>
+            <div class="gallery-body">
+              <span class="gallery-tag">Interactive • Sky Show</span>
+              <h3>Shine Brighter Than Ever</h3>
+              <p>Ignite a radiant synchronized fireworks salute across the midnight starfield.</p>
+              <div class="card-actions">
+                <button class="btn-link" data-trigger-volley>Launch Volley →</button>
+                <button class="btn-link subtle" data-open-lightbox>View 3D</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="gallery-card tilt-card reveal-up" style="--delay: 0.2s" data-tilt-strength="15" data-gallery-action="gift" data-img="file:///C:/Users/amans/.gemini/antigravity/brain/61121e18-7087-41e3-94cd-10380513a2e1/gift_box_1798421576976.jpg" data-title="Wrapped With Love" data-caption="The best gifts aren't tied with ribbons — they're the moments, smiles, and memories we treasure.">
+            <div class="card-glare"></div>
+            <div class="gallery-media">
+              <img src="file:///C:/Users/amans/.gemini/antigravity/brain/61121e18-7087-41e3-94cd-10380513a2e1/gift_box_1798421576976.jpg" alt="3D velvet obsidian birthday gift box glowing with liquid-gold satin ribbon" class="blend-3d" />
+            </div>
+            <div class="gallery-body">
+              <span class="gallery-tag">Interactive • Reveal</span>
+              <h3>Wrapped With Love</h3>
+              <p>Unwrap the glowing mystery box below to unlock a special celebration golden ticket.</p>
+              <div class="card-actions">
+                <a href="#surprise" class="btn-link">Go to Surprise →</a>
+                <button class="btn-link subtle" data-open-lightbox>View 3D</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 3D Surprise Gift Unwrap Section -->
+    <section id="surprise" class="section surprise-section">
+      <div class="container">
+        <div class="surprise-card glass-panel reveal-up">
+          <div class="surprise-visual">
+            <div class="gift-interactive tilt-card" id="gift-interactive" data-tilt-strength="18" role="button" tabindex="0" aria-label="Tap to unwrap your birthday surprise">
+              <div class="gift-beam" aria-hidden="true"></div>
+              <img src="gullu-surprise.jpg" alt="Birthday surprise portrait of Gullu" class="gift-img surprise-photo" />
+              <div class="gift-tap-badge" id="gift-tap-badge">Tap to Unwrap (3)</div>
+            </div>
+          </div>
+
+          <div class="surprise-content">
+            <p class="section-eyebrow">Mystery Reveal</p>
+            <h2 class="section-title">A Little <span class="gradient-text">Birthday Surprise</span></h2>
+            <p class="section-subtitle">Tap the glowing 3D gift box three times to crack open the golden ribbon and reveal your VIP celebration pass.</p>
+
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="gift-progress"></div>
+            </div>
+
+            <div class="surprise-actions">
+              <button id="unwrap-gift-btn" class="btn btn-primary btn-glow">
+                <span class="btn-shine"></span>
+                <span>🎁</span>
+                Unwrap Gift
+              </button>
+              <button id="rewrap-gift-btn" class="btn btn-glass hidden">
+                <span>🔄</span>
+                Wrap Again
+              </button>
+            </div>
+
+            <!-- Golden Ticket Reveal -->
+            <div class="golden-ticket" id="golden-ticket" aria-live="polite">
+              <div class="ticket-inner">
+                <div class="ticket-top">
+                  <span class="ticket-badge">✦ GOLDEN CELEBRATION PASS ✦</span>
+                  <span class="ticket-id">#BDAY-2026</span>
+                </div>
+                <h3 data-bind="giftTitle">Unlimited Happiness &amp; One Grand Adventure</h3>
+                <p data-bind="giftMessage">
+                  Redeemable anytime for your favorite dinner, a weekend getaway, endless laughter, and full main-character energy all year long.
+                </p>
+                <div class="ticket-footer">
+                  <span>Issued for: <strong data-bind="name">Gullu</strong></span>
+                  <span data-bind="agePill">✨ Golden Year</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Celebration Wish Wall -->
+    <section id="wishes" class="section wishes-section">
+      <div class="container">
+        <div class="section-head reveal-up">
+          <p class="section-eyebrow">Messages From The Heart</p>
+          <h2 class="section-title">The Glowing <span class="gradient-text">Wish Wall</span></h2>
+          <p class="section-subtitle">Leave a sparkling note to commemorate the day — every wish lights up the celebration wall.</p>
+        </div>
+
+        <div class="wishes-layout">
+          <form id="wish-form" class="wish-form glass-panel reveal-up">
+            <h3>Add Your Wish</h3>
+            <label class="field">
+              <span>Your Name</span>
+              <input type="text" id="wish-author" maxlength="40" placeholder="e.g. Alex" required />
+            </label>
+            <div class="field">
+              <span>Pick a Vibe</span>
+              <div class="emoji-picker" id="emoji-picker" role="radiogroup" aria-label="Wish emoji">
+                <button type="button" class="emoji-chip active" data-emoji="🎉">🎉</button>
+                <button type="button" class="emoji-chip" data-emoji="✨">✨</button>
+                <button type="button" class="emoji-chip" data-emoji="🥂">🥂</button>
+                <button type="button" class="emoji-chip" data-emoji="💖">💖</button>
+                <button type="button" class="emoji-chip" data-emoji="🎂">🎂</button>
+                <button type="button" class="emoji-chip" data-emoji="🚀">🚀</button>
+              </div>
+            </div>
+            <label class="field">
+              <span>Your Birthday Note</span>
+              <textarea id="wish-text" rows="4" maxlength="220" placeholder="Write something unforgettable..." required></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary btn-glow btn-block">
+              <span class="btn-shine"></span>
+              <span>✨</span>
+              Send to Wish Wall
+            </button>
+          </form>
+
+          <div class="wish-cards-grid" id="wish-cards-grid" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark">✦</span>
+        <span>Crafted with stardust for <strong data-bind="name">Gullu</strong></span>
+      </div>
+      <div class="footer-actions">
+        <button id="replay-intro-btn" class="btn btn-glass btn-sm">↺ Replay Opening</button>
+        <button id="footer-fireworks-btn" class="btn btn-glass btn-sm">🎆 Grand Finale</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 3D Lightbox Modal -->
+  <div id="lightbox" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="3D Image Preview">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="lightbox-dialog glass-panel">
+      <button class="modal-close" data-close-modal aria-label="Close preview">✕</button>
+      <div class="lightbox-stage tilt-card" data-tilt-strength="20">
+        <img id="lightbox-img" src="" alt="" class="blend-3d" />
+      </div>
+      <div class="lightbox-meta">
+        <h3 id="lightbox-title"></h3>
+        <p id="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personalize Modal -->
+  <div id="customize-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Personalize birthday page">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog glass-panel">
+      <button class="modal-close" data-close-modal aria-label="Close personalizer">✕</button>
+      <p class="section-eyebrow">Make It Yours</p>
+      <h2 class="modal-title">Personalize Celebration</h2>
+
+      <form id="customize-form" class="custom-form">
+        <div class="form-row">
+          <label class="field">
+            <span>Celebrant Name</span>
+            <input type="text" id="cfg-name" maxlength="40" />
+          </label>
+          <label class="field">
+            <span>Milestone / Age Badge</span>
+            <input type="text" id="cfg-age" maxlength="28" placeholder="e.g. ✨ Turning 25" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="field">
+            <span>Main Greeting</span>
+            <input type="text" id="cfg-greeting" maxlength="32" />
+          </label>
+          <label class="field">
+            <span>Birthday Date (Optional Countdown)</span>
+            <input type="date" id="cfg-date" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Hero Message</span>
+          <textarea id="cfg-hero-msg" rows="2" maxlength="220"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Secret Wish (revealed when candles go out)</span>
+          <textarea id="cfg-secret-wish" rows="2" maxlength="240"></textarea>
+        </label>
+
+        <div class="form-row">
+          <label class="field">
+            <span>Gift Pass Title</span>
+            <input type="text" id="cfg-gift-title" maxlength="60" />
+          </label>
+          <label class="field">
+            <span>Color Theme</span>
+            <select id="cfg-theme">
+              <option value="midnight">Midnight Gold</option>
+              <option value="rose">Rose Galaxy</option>
+              <option value="aurora">Cyber Aurora</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Gift Pass Message</span>
+          <textarea id="cfg-gift-msg" rows="2" maxlength="200"></textarea>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" id="reset-cfg-btn" class="btn btn-glass">Reset Defaults</button>
+          <button type="submit" class="btn btn-primary btn-glow">
+            <span class="btn-shine"></span>
+            Save &amp; Celebrate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Three.js CDN for Real-time 3D WebGL Particles & Geometry (automatic fallback in app.js if offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="app.js?v=2" defer></script>
+</body>
+</html>
